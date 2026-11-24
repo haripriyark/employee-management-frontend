@@ -1,7 +1,7 @@
 import { Service, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Observable, tap } from 'rxjs';
+import { catchError, Observable, tap, of, map } from 'rxjs';
 import { LoginRequest, User } from '../models/user.model';
 import { LoginResponse, LogoutResponse, MeResponse, RefreshResponse } from '../models/auth.model';
 
@@ -33,6 +33,18 @@ export class AuthService {
                     this.saveUser(response.data.user);
                 })
             );
+    }
+    initializeAuth(): Observable<boolean> {
+        if (!this.getAccessToken()) {
+            return of(false);
+        }
+        return this.fetchCurrentUser().pipe(
+            map(() => true),
+            catchError(() => {
+                this.performLocalLogout();
+                return of(false);
+            })
+        );
     }
     refreshToken(): Observable<RefreshResponse> {
         return this.http.post<RefreshResponse>(`${this.apiUrl}/refresh`, {
