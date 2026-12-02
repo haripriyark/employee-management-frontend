@@ -1,5 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router'
 import { environment } from '../../../environments/environment';
 import { catchError, Observable, tap, of, map } from 'rxjs';
 import { LoginRequest, User } from '../models/user.model';
@@ -8,11 +9,13 @@ import { LoginResponse, LogoutResponse, MeResponse, RefreshResponse } from '../m
 @Service()
 export class AuthService {
     private http = inject(HttpClient);
+    private router = inject(Router);
     private apiUrl = `${environment.apiUrl}/auth`;
     private readonly ACCESS_TOKEN_KEY = 'access_token';
     private readonly REFRESH_TOKEN_KEY = 'refresh_token';
     private readonly USER_KEY = 'current_user';
     currentUser = signal<User | null>(null);
+
 
     login(credentials: LoginRequest): Observable<LoginResponse> {
         return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials)
@@ -48,8 +51,12 @@ export class AuthService {
     }
     refreshToken(): Observable<RefreshResponse> {
         return this.http.post<RefreshResponse>(`${this.apiUrl}/refresh`, {
-            refreshToken: localStorage.getItem(this.REFRESH_TOKEN_KEY)
+            refreshToken: this.getRefreshToken()
         });
+    }
+    handleSessionExpired(){
+        this.clearAuthData();
+        this.router.navigate(['/login']);
     }
     getAccessToken(): string | null {
         return localStorage.getItem(this.ACCESS_TOKEN_KEY);
@@ -80,6 +87,11 @@ export class AuthService {
         refreshToken: string,
         user: User
     ): void {
+        this.saveTokens(accessToken, refreshToken);
+        this.saveUser(user);
+    }
+    saveTokens(accessToken: string,
+        refreshToken: string): void {
         localStorage.setItem(
             this.ACCESS_TOKEN_KEY,
             accessToken
@@ -89,8 +101,6 @@ export class AuthService {
             this.REFRESH_TOKEN_KEY,
             refreshToken
         );
-        this.saveUser(user);
-
     }
     private saveUser(user: User) {
         localStorage.setItem(
