@@ -14,7 +14,8 @@ export class AuthService {
     private readonly ACCESS_TOKEN_KEY = 'access_token';
     private readonly REFRESH_TOKEN_KEY = 'refresh_token';
     private readonly USER_KEY = 'current_user';
-    currentUser = signal<User | null>(null);
+    private _currentUser = signal<User | null>(null);
+    readonly currentUser = this._currentUser.asReadonly();
 
 
     login(credentials: LoginRequest): Observable<LoginResponse> {
@@ -107,7 +108,7 @@ export class AuthService {
             this.USER_KEY,
             JSON.stringify(user)
         );
-        this.currentUser.set(user);
+        this._currentUser.set(user);
     }
     private clearAuthData() {
         localStorage.removeItem(this.ACCESS_TOKEN_KEY);
@@ -116,7 +117,7 @@ export class AuthService {
     }
     private performLocalLogout() {
         this.clearAuthData();
-        this.currentUser.set(null);
+        this._currentUser.set(null);
     }
 }
 
