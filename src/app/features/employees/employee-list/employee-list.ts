@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms'
 import { EmployeeService } from '../../../core/services/employee/employee';
 import { Employee } from '../../../core/models/employee.model';
 import { AuthService } from '../../../auth/services/auth-service';
+import { PermissionService } from '../../../auth/services/permission';
 
 @Component({
   imports: [CurrencyPipe, FormsModule],
@@ -17,7 +18,8 @@ export class EmployeeList implements OnInit {
   constructor(private employeeService: EmployeeService,
     private authService: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    public permissionService: PermissionService
   ) { }
   employees = signal<Employee[]>([]);
   loading = signal<boolean>(true);
@@ -120,12 +122,6 @@ export class EmployeeList implements OnInit {
   }
   searchEmployee() {
     this.clearMessages();
-    this.currentPage.set(1);
-    this.loadEmployees();
-  }
-  clearSearch() {
-    this.clearMessages();
-    this.searchTerm = "";
     this.currentPage.set(1);
     this.loadEmployees();
   }

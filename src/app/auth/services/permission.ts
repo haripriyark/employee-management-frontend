@@ -1,21 +1,25 @@
-import { Service, Inject, signal } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { AuthService } from './auth-service';
 
 @Service()
 export class PermissionService {
-    private authService = Inject(AuthService);
-    hasPermission = (permission: string) => {
-        const user = this.authService.currentUser();
-        if (!user) {
-            return false;
-        }
-        return (user.permissions).includes(permission);
+    private authService = inject(AuthService);
+    hasPermission = (permission: string): boolean => {
+        return this.permissions.includes(permission);
     }
-    // In progress
-    hasAnyPermission = (...permissions) => {
-        return false;
+    hasAnyPermission = (...permissions: string[]): boolean => {
+        return permissions.some(permission => this.permissions.includes(permission));
     }
-    hasAllPermissions = (...permissions) => {
-        return false;
+    hasAllPermissions = (...permissions: string[]): boolean => {
+        return permissions.every(permission => this.permissions.includes(permission));
+    }
+    hasRole(role: string): boolean {
+        return this.userRole.toLowerCase() === role.toLowerCase();
+    }
+    private get permissions(): string[] {
+        return this.authService.currentUser()?.permissions ?? [];
+    }
+    private get userRole(): string {
+        return this.authService.currentUser()?.role ?? "";
     }
 }

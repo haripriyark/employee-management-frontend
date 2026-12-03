@@ -1,10 +1,15 @@
 <nav class="m-2 pt-2">
     <button class="btn btn-secondary btn-sm ml-auto" (click)="logout()">Logout</button>
 </nav>
+@if (permissionService.hasPermission('employee:read')) {
+
 <div class="emp-list-div">
+    @if (permissionService.hasPermission('employee:create')) {
     <div class="pb-2">
         <button class="btn btn-success btn-sm ms-2" (click)="addEmployee()">+ Add</button>
     </div>
+    }
+    @if (permissionService.hasPermission('employee:read')) {
     <div class="pb-2 d-flex justify-content-between flex-fill gap-2">
         <select class="form-select width-a" [(ngModel)]="department" (change)="filterEmployees()">
             <option value="">All Departments</option>
@@ -23,14 +28,12 @@
                 <input type="search" class="form-control" placeholder="Search by name or email" aria-label="Search"
                     name="searchTerm" [(ngModel)]="searchTerm">
                 <button class="btn btn-info btn-sm ms-2" type="submit" id="button-search">Search</button>
-                <!-- <button class="btn btn-secondary btn-sm ms-2" (click)="clearSearch()" id="button-clear">Clear</button> -->
             </div>
         </form>
         <button class="btn btn-secondary btn-sm ms-2" (click)="reset()" id="button-reset">Reset Filters</button>
-
     </div>
+    }
     @if(loading()){
-    <!-- <p> Loading employees...</p> -->
     <div class="d-flex justify-content-center">
         <div class="spinner-border text-primary" role="status">
             <span class="sr-only">Loading...</span>
@@ -52,7 +55,7 @@
     <p>No employees found.</p>
     }
     }
-    @else{
+    @else {
 
     <div class="border rounded-3 overflow-hidden shadow-sm">
         <h2 class="mb-3">
@@ -88,10 +91,14 @@
                     <td>{{employee.salary | currency: 'INR'}}</td>
                     <td>{{employee.location}}</td>
                     <td>
+                        @if (permissionService.hasPermission('employee:update')) {
                         <button class="btn btn-warning btn-sm" (click)="editEmployee(employee._id)">Edit</button>
+                        }
                         <button class="btn btn-info btn-sm ms-2" (click)="viewEmployee(employee._id)">View</button>
+                        @if (permissionService.hasPermission('employee:delete')) {
                         <button class="btn btn-danger btn-sm ms-2" [disabled]="isDeleting()"
                             (click)="deleteEmployee(employee._id)">Delete</button>
+                        }
                     </td>
                 </tr>
                 }
@@ -112,3 +119,9 @@
     </div>
     }
 </div>
+}
+@else {
+<div class="m-2 p-2 alert alert-warning">
+    You don't have permission to view employees.
+</div>
+}
